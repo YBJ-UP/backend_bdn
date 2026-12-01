@@ -6,6 +6,7 @@ pub enum DbRole {
     Contaduria,
     Gerente,
     Ceo,
+    Supervisor,
 }
 
 impl DbRole {
@@ -17,16 +18,18 @@ impl DbRole {
             Self::Contaduria => "rol_contaduria",
             Self::Gerente => "rol_gerente",
             Self::Ceo => "rol_ceo",
+            Self::Supervisor => "rol_supervisor",
         }
     }
     pub fn resolve_role(rol: &str, area_tipo: Option<&str>) -> Option<DbRole> {
         match (rol, area_tipo) {
             ("CEO", _) => Some(DbRole::Ceo),
             ("GERENTE", _) => Some(DbRole::Gerente),
-            ("EMPLEADO" | "SUPERVISOR", Some("VENTAS")) => Some(DbRole::Ventas),
-            ("EMPLEADO" | "SUPERVISOR", Some("RRHH")) => Some(DbRole::Rrhh),
-            ("EMPLEADO" | "SUPERVISOR", Some("CONTADURIA")) => Some(DbRole::Contaduria),
-            ("EMPLEADO" | "SUPERVISOR", _) => Some(DbRole::Empleado),
+            ("SUPERVISOR", _) => Some(DbRole::Supervisor),
+            ("EMPLEADO", Some("VENTAS")) => Some(DbRole::Ventas),
+            ("EMPLEADO", Some("RRHH")) => Some(DbRole::Rrhh),
+            ("EMPLEADO", Some("CONTADURIA")) => Some(DbRole::Contaduria),
+            ("EMPLEADO", _) => Some(DbRole::Empleado),
             _ => None, // CLIENTE, ADMIN: decide qué rol de BD les corresponde
         }
     }

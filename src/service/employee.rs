@@ -10,15 +10,20 @@ use uuid::Uuid;
 
 use crate::{
     ApiError, AppState, crud,
-    model::usuario::{Empleado, EmpleadoPost},
+    handlers::session::Session,
+    model::{
+        db_role::DbRole,
+        usuario::{Empleado, EmpleadoPost},
+    },
     utils::hash::hash_password,
 };
 
 impl crud::Get for Empleado {
-    async fn get_many(State(state): State<Arc<AppState>>) -> Result<Json<Vec<Self>>, ApiError> {
+    async fn get_many(mut s: Session) -> Result<Json<Vec<Self>>, ApiError> {
+        s.require(&[DbRole::Rrhh, DbRole::Ceo])?;
         let employees: Vec<Empleado> =
             sqlx::query_as( "SELECT id, rol, nombre, correo, telefono, salario, estado, area, sucursal FROM v_usuario_detalle")
-                .fetch_all(&state.pg)
+                .fetch_all(&mut *s.tx)
                 .await?;
 
         Ok(Json(employees))
