@@ -1,12 +1,8 @@
-use axum::{
-    Json,
-    extract::{Path, State},
-    http::StatusCode,
-};
+use axum::{Json, extract::Path, http::StatusCode};
 use serde::{Serialize, de::DeserializeOwned};
 use uuid::Uuid;
 
-use crate::{ApiError, AppState, handlers::session::Session};
+use crate::{ApiError, handlers::session::Session};
 
 pub trait Filter: Sized {
     fn filter_many(
