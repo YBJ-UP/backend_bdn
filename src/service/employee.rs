@@ -1,15 +1,9 @@
-use std::sync::Arc;
-
-use axum::{
-    Json,
-    extract::{Path, State},
-    http::StatusCode,
-};
+use axum::{Json, extract::Path, http::StatusCode};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use crate::{
-    ApiError, AppState, crud,
+    ApiError, crud,
     handlers::session::Session,
     model::{
         db_role::DbRole,
@@ -29,14 +23,11 @@ impl crud::Get for Empleado {
         Ok(Json(employees))
     }
 
-    async fn get_one(
-        State(state): State<Arc<AppState>>,
-        Path(id): Path<Uuid>,
-    ) -> Result<Json<Self>, ApiError> {
+    async fn get_one(mut s: Session, Path(id): Path<Uuid>) -> Result<Json<Self>, ApiError> {
         let employee: Option<Empleado> =
             sqlx::query_as("SELECT id, rol, nombre, correo, telefono, salario, estado, area, sucursal FROM v_usuario_detalle WHERE id=$1")
             .bind(id)
-                .fetch_optional(&state.pg)
+                .fetch_optional(&mut *s.tx)
                 .await?;
 
         match employee {
@@ -48,9 +39,10 @@ impl crud::Get for Empleado {
 
 impl crud::Post for Empleado {
     async fn post_one(
-        State(state): State<Arc<AppState>>,
+        mut s: Session,
         Json(payload): Json<Self::Input>,
     ) -> Result<Json<Self::Output>, ApiError> {
+        s.require(&[DbRole::Rrhh, DbRole::Ceo])?;
         let pw_hash = hash_password(&payload.contrasenna)?;
         tracing::info!("Hash generado");
         let created: Uuid = sqlx::query_scalar(
@@ -70,7 +62,7 @@ impl crud::Post for Empleado {
             .bind(payload.area)
             .bind(payload.supervisor)
             .bind(payload.estado.unwrap_or_default().to_string())
-            .fetch_one(&state.pg)
+            .fetch_one(&mut *s.tx)
             .await?;
 
         let res: Self::Output = sqlx::query_as(
@@ -78,7 +70,7 @@ impl crud::Post for Empleado {
             FROM v_usuario_detalle WHERE id=$1",
         )
         .bind(created)
-        .fetch_one(&state.pg)
+        .fetch_one(&mut *s.tx)
         .await?;
 
         Ok(Json(res))
@@ -93,17 +85,17 @@ impl crud::Update for Empleado {
     type Input = EmpleadoPost;
     type Output = Self;
     async fn update_one(
-        State(state): State<Arc<AppState>>,
+        mut s: Session,
         Path(id): Path<Uuid>,
         Json(payload): Json<Self::Input>,
     ) -> Result<Json<Self::Output>, ApiError> {
-        let pw_hash = hash_password(&payload.contrasenna)?;
+        s.require(&[DbRole::Rrhh, DbRole::Ceo])?;
         tracing::info!("Hash generado");
         let updated: Uuid = sqlx::query_scalar(
             "UPDATE usuario
                 SET id_rol=(SELECT id FROM rol WHERE nombre=$1), nombre=$2, correo=$3,
-                telefono=$4, contrasena=$5, salario=$6, id_sucursal=$7, id_area=$8,
-                supervisor=$9, estado=$10
+                telefono=$4, salario=$5, id_sucursal=$6, id_area=$7,
+                supervisor=$8, estado=$9
             WHERE id=$11
             RETURNING id",
         )
@@ -111,14 +103,13 @@ impl crud::Update for Empleado {
         .bind(payload.nombre)
         .bind(payload.correo)
         .bind(payload.telefono)
-        .bind(pw_hash)
         .bind(payload.salario)
         .bind(payload.sucursal)
         .bind(payload.area)
         .bind(payload.supervisor)
         .bind(payload.estado.unwrap_or_default().to_string())
         .bind(id)
-        .fetch_one(&state.pg)
+        .fetch_one(&mut *s.tx)
         .await?;
 
         let res: Self::Output = sqlx::query_as(
@@ -126,7 +117,7 @@ impl crud::Update for Empleado {
             FROM v_usuario_detalle WHERE id=$1",
         )
         .bind(updated)
-        .fetch_one(&state.pg)
+        .fetch_one(&mut *s.tx)
         .await?;
 
         Ok(Json(res))
@@ -135,12 +126,13 @@ impl crud::Update for Empleado {
 
 impl crud::Delete for Empleado {
     async fn delete_one(
-        State(state): State<Arc<AppState>>,
+        mut s: Session,
         Path(id): Path<Uuid>,
     ) -> Result<axum::http::StatusCode, ApiError> {
+        s.require(&[DbRole::Rrhh, DbRole::Ceo])?;
         let res = sqlx::query("DELETE FROM usuario WHERE id=$1")
             .bind(id)
-            .execute(&state.pg)
+            .execute(&mut *s.tx)
             .await?;
 
         if res.rows_affected() == 0 {
@@ -159,7 +151,7 @@ pub struct PwChange {
 
 // Necesita el JWT, al igual que todo :(
 pub fn update_password(
-    State(state): State<Arc<AppState>>,
+    mut s: Session,
     Path(id): Path<Uuid>,
     Json(payload): Json<PwChange>,
 ) -> Result<StatusCode, ApiError> {
