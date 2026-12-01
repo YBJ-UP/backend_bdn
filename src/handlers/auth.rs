@@ -24,13 +24,21 @@ pub async fn login(
         .execute(&mut *tx)
         .await?;
 
-    let (id, email, pw_hash): (Uuid, String, String) =
-        sqlx::query_as("SELECT id, correo, contrasena FROM usuario WHERE correo = $1")
+    let row: Option<(Uuid, String, String)> =
+        sqlx::query_as("SELECT id, contrasena, estado FROM usuario WHERE correo = '$1'")
             .bind(&payload.email)
-            .fetch_one(&mut *tx)
-            .await?;
+            .fetch_optional(&mut *tx)
+            .await?
+            .filter(|(_, _, estado)| estado == "ACTIVO");
 
-    if payload.email == email && verify_password(&payload.password, &pw_hash) {
+    tx.commit().await?;
+    println!("{:?}", row);
+
+    let Some((id, pw_hash, _)) = row else {
+        return Err(ApiError::WrongCredentials);
+    };
+
+    if verify_password(&payload.password, &pw_hash) {
         let token = state.auth_service.gen_token(&id)?;
 
         return Ok(Json(token));
