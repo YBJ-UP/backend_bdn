@@ -7,12 +7,17 @@ use axum::{
 };
 use uuid::Uuid;
 
-use crate::{ApiError, AppState, crud, model::usuario::Cliente};
+use crate::{
+    ApiError, AppState, crud,
+    handlers::session::Session,
+    model::{db_role::DbRole, usuario::Cliente},
+};
 
 impl crud::Get for Cliente {
-    async fn get_many(State(state): State<Arc<AppState>>) -> Result<Json<Vec<Self>>, ApiError> {
+    async fn get_many(mut s: Session) -> Result<Json<Vec<Self>>, ApiError> {
+        s.require(&[DbRole::Ventas, DbRole::Ceo])?;
         let rows: Vec<Self> = sqlx::query_as("SELECT id, nombre, correo, telefono FROM v_cliente")
-            .fetch_all(&state.pg)
+            .fetch_all(&mut *s.tx)
             .await?;
 
         Ok(Json(rows))

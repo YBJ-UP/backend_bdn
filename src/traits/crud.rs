@@ -8,7 +8,7 @@ use axum::{
 use serde::{Serialize, de::DeserializeOwned};
 use uuid::Uuid;
 
-use crate::{ApiError, AppState};
+use crate::{ApiError, AppState, handlers::session::Session};
 
 pub trait Filter: Sized {
     fn filter_many(
@@ -18,9 +18,7 @@ pub trait Filter: Sized {
 }
 
 pub trait Get: Sized {
-    fn get_many(
-        state: State<Arc<AppState>>,
-    ) -> impl Future<Output = Result<Json<Vec<Self>>, ApiError>>;
+    fn get_many(s: Session) -> impl Future<Output = Result<Json<Vec<Self>>, ApiError>>;
     fn get_one(
         state: State<Arc<AppState>>,
         id: Path<Uuid>,
