@@ -15,6 +15,7 @@ impl AuthDto {
     }
 }
 
+#[derive(Serialize, Deserialize)]
 pub struct LoginReqDto {
     pub email: String,
     pub password: String,

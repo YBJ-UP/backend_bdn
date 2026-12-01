@@ -1,7 +1,7 @@
 use std::{env::var, error::Error, process, sync::Arc};
 
 use axum::Router;
-use backend_bdn::{AppState, router::create_router};
+use backend_bdn::{AppState, router::create_router, service::auth::AuthService};
 use dotenv::dotenv;
 use sqlx::postgres::PgPoolOptions;
 use tracing_subscriber::{fmt, layer::SubscriberExt, registry, util::SubscriberInitExt};
@@ -26,6 +26,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
                 );
                 process::exit(1)
             }),
+        auth_service: AuthService::new(),
     });
 
     let app: Router = create_router().with_state(state);

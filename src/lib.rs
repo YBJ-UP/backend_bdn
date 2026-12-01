@@ -1,6 +1,7 @@
 use sqlx::PgPool;
 
 use crate::model::errors::ApiError;
+use crate::service::auth::AuthService;
 use crate::traits::crud;
 
 pub mod model {
@@ -26,6 +27,10 @@ pub mod utils {
     pub mod time;
 }
 
+pub mod handlers {
+    pub mod auth;
+}
+
 pub mod service {
     pub mod auth;
     pub mod client;
@@ -44,6 +49,7 @@ pub mod dto {
 }
 
 pub mod routes {
+    pub mod auth;
     pub mod department;
     pub mod details;
     pub mod movements;
@@ -56,6 +62,7 @@ pub mod routes {
 
 pub struct AppState {
     pub pg: PgPool,
+    pub auth_service: AuthService,
 }
 
 pub mod router;

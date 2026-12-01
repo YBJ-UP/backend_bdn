@@ -1,0 +1,33 @@
+use std::sync::Arc;
+
+use axum::{Json, extract::State};
+use uuid::Uuid;
+
+use crate::{
+    AppState,
+    dto::auth_dto::{AuthDto, LoginReqDto},
+    model::errors::ApiError,
+};
+
+pub async fn login(
+    State(state): State<Arc<AppState>>,
+    Json(payload): Json<LoginReqDto>,
+) -> Result<Json<AuthDto>, ApiError> {
+    if payload.email.is_empty() || payload.password.is_empty() {
+        return Err(ApiError::MissingCredentials);
+    }
+
+    let (id, email, pw_hash): (Uuid, String, String) =
+        sqlx::query_as("SELECT id, correo, contrasena FROM usuario WHERE correo = $1")
+            .bind(&payload.email)
+            .fetch_one(&state.pg)
+            .await?;
+
+    if payload.email == email && payload.password == pw_hash {
+        let token = state.auth_service.gen_token(&id)?;
+
+        return Ok(Json(token));
+    }
+
+    Err(ApiError::WrongCredentials)
+}

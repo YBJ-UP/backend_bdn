@@ -9,6 +9,7 @@ use crate::{
 
 const JWT_TTL_MINUTES: u32 = 60 * 15;
 
+#[derive(Default)]
 pub struct AuthService {}
 
 impl AuthService {
