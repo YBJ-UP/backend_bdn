@@ -52,23 +52,31 @@ fn db_err(e: &sqlx::Error) -> (StatusCode, &'static str) {
             StatusCode::SERVICE_UNAVAILABLE,
             "El servidor no se encuentra disponible, intente más tarde",
         ),
-        sqlx::Error::Database(db) => match db.kind() {
-            ErrorKind::UniqueViolation => (
-                StatusCode::CONFLICT,
-                "Ya existe un registro con estos datos",
-            ),
-            ErrorKind::CheckViolation | ErrorKind::NotNullViolation => {
-                (StatusCode::UNPROCESSABLE_ENTITY, "Datos inválidos")
+        sqlx::Error::Database(db) => {
+            if db.code().as_deref() == Some("42501") {
+                return (
+                    StatusCode::FORBIDDEN,
+                    "No autorizado para realizar esta petición",
+                );
+            };
+            match db.kind() {
+                ErrorKind::UniqueViolation => (
+                    StatusCode::CONFLICT,
+                    "Ya existe un registro con estos datos",
+                ),
+                ErrorKind::CheckViolation | ErrorKind::NotNullViolation => {
+                    (StatusCode::UNPROCESSABLE_ENTITY, "Datos inválidos")
+                }
+                ErrorKind::ForeignKeyViolation => (
+                    StatusCode::UNPROCESSABLE_ENTITY,
+                    "Se está referenciando una entidad que no existe",
+                ),
+                _ => (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "Error en la base de datos",
+                ),
             }
-            ErrorKind::ForeignKeyViolation => (
-                StatusCode::UNPROCESSABLE_ENTITY,
-                "Se está referenciando una entidad que no existe",
-            ),
-            _ => (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                "Error en la base de datos",
-            ),
-        },
+        }
         _ => (
             StatusCode::INTERNAL_SERVER_ERROR,
             "Error en la base de datos",

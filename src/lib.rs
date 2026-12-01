@@ -7,6 +7,7 @@ use crate::traits::crud;
 pub mod model {
     pub mod area;
     pub mod claims;
+    pub mod db_role;
     pub mod detalle_venta;
     pub mod errors;
     pub mod keys;
@@ -29,6 +30,7 @@ pub mod utils {
 
 pub mod handlers {
     pub mod auth;
+    pub mod session;
 }
 
 pub mod service {
