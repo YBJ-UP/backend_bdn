@@ -3,7 +3,7 @@ pub enum DbRole {
     Empleado,
     Ventas,
     Rrhh,
-    Contaduria,
+    Contaduria, // Ventas pero interno
     Gerente,
     Ceo,
     Supervisor,

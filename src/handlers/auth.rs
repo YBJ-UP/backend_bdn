@@ -18,10 +18,16 @@ pub async fn login(
         return Err(ApiError::MissingCredentials);
     }
 
+    let mut tx = state.pg.begin().await?;
+
+    sqlx::query("SELECT set_config('role', 'rol_auth', true)")
+        .execute(&mut *tx)
+        .await?;
+
     let (id, email, pw_hash): (Uuid, String, String) =
         sqlx::query_as("SELECT id, correo, contrasena FROM usuario WHERE correo = $1")
             .bind(&payload.email)
-            .fetch_one(&state.pg)
+            .fetch_one(&mut *tx)
             .await?;
 
     if payload.email == email && verify_password(&payload.password, &pw_hash) {
