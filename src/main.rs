@@ -19,9 +19,10 @@ async fn main() -> Result<(), Box<dyn Error>> {
             .connect(&db_url)
             .await
             .unwrap_or_else(|e| {
-                eprintln!(
+                tracing::error!(
                     "No se pudo conectar a la base de datos en {}: {}",
-                    db_url, e
+                    db_url,
+                    e
                 );
                 process::exit(1)
             }),
@@ -30,7 +31,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let app: Router = create_router().with_state(state);
 
     let port = var("PORT").unwrap_or_else(|_| {
-        println!("No se definió el puerto. Utilizando el puerto 3000");
+        tracing::warn!("No se definió el puerto. Utilizando el puerto 3000");
         "3000".to_string()
     });
 
@@ -38,10 +39,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .await
         .expect("Error al abrir el puerto.");
 
-    tracing::info!(
-        "Servidor escuchando en el puerto {}.",
-        listener.local_addr().unwrap()
-    );
+    tracing::info!("Servidor escuchando en {}.", listener.local_addr().unwrap());
 
     axum::serve(listener, app)
         .with_graceful_shutdown(graceful_exit())

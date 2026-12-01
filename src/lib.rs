@@ -5,8 +5,10 @@ use crate::traits::crud;
 
 pub mod model {
     pub mod area;
+    pub mod claims;
     pub mod detalle_venta;
     pub mod errors;
+    pub mod keys;
     pub mod movimientos;
     pub mod paquete;
     pub mod servicio;
@@ -24,6 +26,7 @@ pub mod utils {
 }
 
 pub mod service {
+    pub mod auth;
     pub mod client;
     pub mod department;
     pub mod employee;
@@ -33,6 +36,10 @@ pub mod service {
     pub mod sale;
     pub mod sale_details;
     pub mod servicio;
+}
+
+pub mod dto {
+    pub mod auth_dto;
 }
 
 pub mod routes {
