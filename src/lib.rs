@@ -23,6 +23,7 @@ pub mod traits {
 
 pub mod utils {
     pub mod hash;
+    pub mod time;
 }
 
 pub mod service {

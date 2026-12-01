@@ -4,6 +4,7 @@ use uuid::Uuid;
 use crate::{
     dto::auth_dto::AuthDto,
     model::{claims::Claims, errors::ApiError, keys::KEYS},
+    utils::time::now,
 };
 
 const JWT_TTL_MINUTES: u32 = 60 * 15;
@@ -18,7 +19,7 @@ impl AuthService {
     pub fn gen_token(&self, user_id: &Uuid) -> Result<AuthDto, ApiError> {
         let claims: Claims = Claims {
             sub: user_id.to_owned(),
-            exp: 1,
+            exp: now() + JWT_TTL_MINUTES as usize,
         };
 
         let access_token = encode(&Header::default(), &claims, &KEYS.encoding)
