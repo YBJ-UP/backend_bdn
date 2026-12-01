@@ -7,6 +7,7 @@ use crate::{
     AppState,
     dto::auth_dto::{AuthDto, LoginReqDto},
     model::errors::ApiError,
+    utils::hash::verify_password,
 };
 
 pub async fn login(
@@ -23,7 +24,7 @@ pub async fn login(
             .fetch_one(&state.pg)
             .await?;
 
-    if payload.email == email && payload.password == pw_hash {
+    if payload.email == email && verify_password(&payload.password, &pw_hash) {
         let token = state.auth_service.gen_token(&id)?;
 
         return Ok(Json(token));
