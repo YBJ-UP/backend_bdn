@@ -7,7 +7,7 @@ use crate::{
     utils::time::now,
 };
 
-const JWT_TTL_MINUTES: u32 = 60 * 15;
+const JWT_TTL_MINUTES: u32 = 60 * 60;
 
 #[derive(Default)]
 pub struct AuthService {}
