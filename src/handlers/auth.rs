@@ -25,7 +25,7 @@ pub async fn login(
         .await?;
 
     let row: Option<(Uuid, String, String)> =
-        sqlx::query_as("SELECT id, contrasena, estado FROM usuario WHERE correo = '$1'")
+        sqlx::query_as("SELECT id, contrasena, estado FROM usuario WHERE correo = $1")
             .bind(&payload.email)
             .fetch_optional(&mut *tx)
             .await?
