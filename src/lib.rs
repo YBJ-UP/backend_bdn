@@ -30,6 +30,7 @@ pub mod utils {
 
 pub mod handlers {
     pub mod auth;
+    pub mod password;
     pub mod session;
 }
 

@@ -162,18 +162,3 @@ impl crud::Delete for Empleado {
         }
     }
 }
-
-#[derive(Debug, Serialize, Deserialize)]
-pub struct PwChange {
-    old: String,
-    new: String,
-}
-
-// Necesita el JWT, al igual que todo :(
-pub fn update_password(
-    mut s: Session,
-    Path(id): Path<Uuid>,
-    Json(payload): Json<PwChange>,
-) -> Result<StatusCode, ApiError> {
-    Err(ApiError::WrongCredentials)
-}
