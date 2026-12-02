@@ -18,3 +18,10 @@ pub struct Office {
     pub gerente: String,
     pub areas: i64,
 }
+
+#[derive(Debug, FromRow, Serialize, Deserialize)]
+pub struct OfficePost {
+    id: Option<Uuid>,
+    pub nombre: String,
+    pub ubicacion: String,
+}

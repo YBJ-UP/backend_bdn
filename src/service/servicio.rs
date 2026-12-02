@@ -54,6 +54,8 @@ impl crud::Post for Servicio {
         .fetch_one(&mut *s.tx)
         .await?;
 
+        s.tx.commit().await?;
+
         Ok(Json(res))
     }
 }

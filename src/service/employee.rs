@@ -6,7 +6,7 @@ use crate::{
     model::{
         db_role::DbRole,
         errors::ApiError,
-        usuario::{Empleado, EmpleadoPost},
+        usuario::{Empleado, EmpleadoPatch, EmpleadoPost},
     },
     traits::crud,
     utils::hash::{hash_password, verify_password},
@@ -98,7 +98,7 @@ impl crud::Post for Empleado {
 }
 
 impl crud::Update for Empleado {
-    type Input = EmpleadoPost;
+    type Input = EmpleadoPatch;
     type Output = Self;
 
     async fn update_one(
@@ -108,22 +108,25 @@ impl crud::Update for Empleado {
     ) -> Result<Json<Self::Output>, ApiError> {
         s.require(ESCRITURA)?;
 
-        // NO ENTIENDO POR QUE QUIERE UNA TUPLA UNARIA AHHH
-        let stored_hash: Option<(Option<String>,)> =
-            sqlx::query_as("SELECT contrasena FROM usuario WHERE correo = $1")
-                .bind(&payload.correo)
-                .fetch_optional(&mut *s.tx)
-                .await?;
-
-        if let Some((Some(stored),)) = stored_hash {
-            if !verify_password(&payload.contrasenna, &stored) {
-                return Err(ApiError::WrongCredentials);
-            }
-        } else {
-            // Supongo que puede dar Some(None) si es un cliente pero el cliente no tiene acceso a
-            // la base así que equis
-            return Err(ApiError::NotFound);
-        }
+        // No al final no creo que este lleve autenticación así, por que si el ceo lo quiere editar
+        // no necesitaría la contraseña
+        //
+        // // NO ENTIENDO POR QUE QUIERE UNA TUPLA UNARIA AHHH
+        // let stored_hash: Option<(Option<String>,)> =
+        //     sqlx::query_as("SELECT contrasena FROM usuario WHERE correo = $1")
+        //         .bind(&payload.correo)
+        //         .fetch_optional(&mut *s.tx)
+        //         .await?;
+        //
+        // if let Some((Some(stored),)) = stored_hash {
+        //     if !verify_password(&payload.contrasenna, &stored) {
+        //         return Err(ApiError::WrongCredentials);
+        //     }
+        // } else {
+        //     // Supongo que puede dar Some(None) si es un cliente pero el cliente no tiene acceso a
+        //     // la base así que equis
+        //     return Err(ApiError::NotFound);
+        // }
 
         let updated: Option<Uuid> = sqlx::query_scalar(
             "UPDATE usuario SET
@@ -132,8 +135,8 @@ impl crud::Update for Empleado {
                 correo      = $3,
                 telefono    = $4,
                 salario     = $5,
-                id_sucursal = $6,
-                id_area     = $7,
+                id_sucursal = COALESCE($6, id_sucursal),
+                id_area     = COALESCE($7, id_area),
                 supervisor  = $8,
                 estado      = COALESCE($9, estado)
              WHERE id = $10

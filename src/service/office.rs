@@ -6,7 +6,7 @@ use crate::{
     model::{
         db_role::DbRole,
         errors::ApiError,
-        sucursal::{Office, OfficeView},
+        sucursal::{Office, OfficePost, OfficeView},
     },
     traits::crud,
 };
@@ -37,12 +37,15 @@ impl crud::Get for OfficeView {
 }
 
 impl crud::Post for Office {
-    type Input = Self;
-    type Output = Self;
+    type Input = OfficePost;
+    type Output = OfficePost;
 
-    async fn post_one(mut s: Session, Json(payload): Json<Self>) -> Result<Json<Self>, ApiError> {
+    async fn post_one(
+        mut s: Session,
+        Json(payload): Json<Self::Input>,
+    ) -> Result<Json<Self::Output>, ApiError> {
         s.require(&[DbRole::Ceo])?;
-        let res: Self = sqlx::query_as(
+        let res: Self::Output = sqlx::query_as(
             "INSERT INTO sucursal (nombre, ubicacion) VALUES ($1, $2)
              RETURNING id, nombre, ubicacion",
         )
@@ -57,17 +60,17 @@ impl crud::Post for Office {
 }
 
 impl crud::Update for Office {
-    type Input = Self;
-    type Output = Self;
+    type Input = OfficePost;
+    type Output = OfficePost;
 
     async fn update_one(
         mut s: Session,
         Path(id): Path<Uuid>,
-        Json(payload): Json<Self>,
-    ) -> Result<Json<Self>, ApiError> {
+        Json(payload): Json<Self::Input>,
+    ) -> Result<Json<Self::Output>, ApiError> {
         // El gerente no tiene UPDATE sobre sucursal en la BD
         s.require(&[DbRole::Ceo])?;
-        let res: Option<Self> = sqlx::query_as(
+        let res: Option<Self::Output> = sqlx::query_as(
             "UPDATE sucursal SET nombre = $1, ubicacion = $2 WHERE id = $3
              RETURNING id, nombre, ubicacion",
         )
