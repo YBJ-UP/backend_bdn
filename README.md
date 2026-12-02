@@ -4,7 +4,7 @@ Repositorio para la API de un proyecto de Bases de Datos en la Nube.
 
 La API gestiona el personal, las sucursales y áreas, los clientes, el catálogo de servicios y paquetes, las ventas con sus detalles y los movimientos internos (compras y ventas de cada área) de una empresa de servicios.
 
-Esta API fue desarrollada en Rust (edición 2024) utilizando las siguientes tecnologías principales:
+Esta API fue desarrollada en Rust 1.99.0 utilizando las siguientes tecnologías principales:
 
 | Crate                    | Versión | Uso                                                     |
 | ------------------------ | ------- | ------------------------------------------------------- |
