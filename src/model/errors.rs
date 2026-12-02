@@ -10,6 +10,7 @@ pub enum ApiError {
     CreatedToken,
     NotFound,
     BadRequest,
+    Conflict,
     DbError(sqlx::Error),
 }
 
@@ -35,6 +36,7 @@ impl IntoResponse for ApiError {
             ),
             Self::NotFound => (StatusCode::NOT_FOUND, "No se encontró lo que se busca."),
             Self::BadRequest => (StatusCode::BAD_REQUEST, "Datos inválidos"),
+            Self::Conflict => (StatusCode::CONFLICT, "Conflicto en los datos"),
             Self::DbError(e) => {
                 tracing::error!("Error de base de datos: {}", e.to_string());
                 db_err(&e)

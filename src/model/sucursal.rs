@@ -15,4 +15,6 @@ pub struct Office {
     id: Option<Uuid>,
     pub nombre: String,
     pub ubicacion: String,
+    pub gerente: String,
+    pub areas: i64,
 }
