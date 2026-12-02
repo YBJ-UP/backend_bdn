@@ -84,6 +84,8 @@ impl crud::Update for Servicio {
             .fetch_one(&mut *s.tx)
             .await?;
 
+        s.tx.commit().await?;
+
         Ok(Json(res))
     }
 }
@@ -95,6 +97,7 @@ impl crud::Delete for Servicio {
             .bind(id)
             .execute(&mut *s.tx)
             .await?;
+        s.tx.commit().await?;
         if res.rows_affected() == 0 {
             Ok(StatusCode::NOT_FOUND)
         } else {

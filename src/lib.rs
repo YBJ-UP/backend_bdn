@@ -42,6 +42,7 @@ pub mod service {
     pub mod movement;
     pub mod office;
     pub mod pack;
+    pub mod pack_content;
     pub mod sale;
     pub mod sale_details;
     pub mod servicio;
