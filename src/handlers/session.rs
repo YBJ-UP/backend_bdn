@@ -40,9 +40,12 @@ impl FromRequestParts<Arc<AppState>> for Session {
         let claims = Claims::from_request_parts(parts, state).await?;
         let mut tx = state.pg.begin().await?;
 
-        // api_user no tiene permisos propios, así que la resolución
-        // corre como rol_empleado (puede leer usuario/rol/area)
-        sqlx::query("SELECT set_config('role', 'rol_empleado', true)")
+        sqlx::query("SELECT set_config('role', 'rol_auth', true)")
+            .execute(&mut *tx)
+            .await?;
+
+        sqlx::query("SELECT set_config('app.user_id', $1, true)")
+            .bind(claims.sub.to_string())
             .execute(&mut *tx)
             .await?;
 
@@ -62,6 +65,8 @@ impl FromRequestParts<Arc<AppState>> for Session {
             return Err(ApiError::InvalidToken);
         }
         let role = DbRole::resolve_role(&rol, tipo.as_deref()).ok_or(ApiError::WrongCredentials)?;
+
+        tracing::info!("Iniciando petición como: {:?}", role);
 
         // equivalente a SET LOCAL ROLE, pero admite parámetros
         sqlx::query("SELECT set_config('role', $1, true)")
