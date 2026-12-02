@@ -32,7 +32,6 @@ pub async fn login(
             .filter(|(_, _, estado)| estado == "ACTIVO");
 
     tx.commit().await?;
-    println!("{:?}", row);
 
     let Some((id, pw_hash, _)) = row else {
         return Err(ApiError::WrongCredentials);
