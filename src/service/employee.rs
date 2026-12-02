@@ -14,7 +14,12 @@ use crate::{
 
 impl crud::Get for Empleado {
     async fn get_many(mut s: Session) -> Result<Json<Vec<Self>>, ApiError> {
-        s.require(&[DbRole::Rrhh, DbRole::Ceo])?;
+        s.require(&[
+            DbRole::Rrhh,
+            DbRole::Gerente,
+            DbRole::Supervisor,
+            DbRole::Ceo,
+        ])?;
         let employees: Vec<Empleado> =
             sqlx::query_as( "SELECT id, rol, nombre, correo, telefono, salario, estado, area, sucursal FROM v_usuario_detalle")
                 .fetch_all(&mut *s.tx)
@@ -42,7 +47,12 @@ impl crud::Post for Empleado {
         mut s: Session,
         Json(payload): Json<Self::Input>,
     ) -> Result<Json<Self::Output>, ApiError> {
-        s.require(&[DbRole::Rrhh, DbRole::Ceo])?;
+        s.require(&[
+            DbRole::Rrhh,
+            DbRole::Gerente,
+            DbRole::Supervisor,
+            DbRole::Ceo,
+        ])?;
         let pw_hash = hash_password(&payload.contrasenna)?;
         tracing::info!("Hash generado");
         let created: Uuid = sqlx::query_scalar(
@@ -89,7 +99,12 @@ impl crud::Update for Empleado {
         Path(id): Path<Uuid>,
         Json(payload): Json<Self::Input>,
     ) -> Result<Json<Self::Output>, ApiError> {
-        s.require(&[DbRole::Rrhh, DbRole::Ceo])?;
+        s.require(&[
+            DbRole::Rrhh,
+            DbRole::Gerente,
+            DbRole::Supervisor,
+            DbRole::Ceo,
+        ])?;
         tracing::info!("Hash generado");
         let updated: Uuid = sqlx::query_scalar(
             "UPDATE usuario
@@ -129,7 +144,12 @@ impl crud::Delete for Empleado {
         mut s: Session,
         Path(id): Path<Uuid>,
     ) -> Result<axum::http::StatusCode, ApiError> {
-        s.require(&[DbRole::Rrhh, DbRole::Ceo])?;
+        s.require(&[
+            DbRole::Rrhh,
+            DbRole::Gerente,
+            DbRole::Supervisor,
+            DbRole::Ceo,
+        ])?;
         let res = sqlx::query("DELETE FROM usuario WHERE id=$1")
             .bind(id)
             .execute(&mut *s.tx)
