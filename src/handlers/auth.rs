@@ -6,7 +6,7 @@ use uuid::Uuid;
 use crate::{
     AppState,
     dto::auth_dto::{AuthDto, LoginReqDto},
-    model::errors::ApiError,
+    model::{db_role::DbRole, errors::ApiError},
     utils::hash::verify_password,
 };
 
@@ -24,24 +24,35 @@ pub async fn login(
         .execute(&mut *tx)
         .await?;
 
-    let row: Option<(Uuid, String, String)> =
-        sqlx::query_as("SELECT id, contrasena, estado FROM usuario WHERE correo = $1")
-            .bind(&payload.email)
-            .fetch_optional(&mut *tx)
-            .await?
-            .filter(|(_, _, estado)| estado == "ACTIVO");
+    let row: Option<(Uuid, Option<String>, String, String)> = sqlx::query_as(
+        "SELECT u.id, u.contrasena, u.estado, r.nombre
+         FROM usuario u JOIN rol r ON r.id = u.id_rol
+         WHERE u.correo = $1",
+    )
+    .bind(&payload.email)
+    .fetch_optional(&mut *tx)
+    .await?;
 
     tx.commit().await?;
 
-    let Some((id, pw_hash, _)) = row else {
+    let Some((id, Some(pw_hash), estado, rol)) = row else {
         return Err(ApiError::WrongCredentials);
     };
 
-    if verify_password(&payload.password, &pw_hash) {
-        let token = state.auth_service.gen_token(&id)?;
-
-        return Ok(Json(token));
+    // resolve_role solo da None con cliente o admin pq no se ha implementado ese aajsajsjsjaj
+    if estado != "ACTIVO" || DbRole::resolve_role(&rol, None).is_none() {
+        return Err(ApiError::WrongCredentials);
     }
 
-    Err(ApiError::WrongCredentials)
+    let password = payload.password;
+    let ok = tokio::task::spawn_blocking(move || verify_password(&password, &pw_hash))
+        .await
+        .map_err(|_| ApiError::CreatedToken)?;
+
+    if !ok {
+        return Err(ApiError::WrongCredentials);
+    }
+
+    let token = state.auth_service.gen_token(&id)?;
+    Ok(Json(token))
 }
