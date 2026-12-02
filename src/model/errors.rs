@@ -9,6 +9,7 @@ pub enum ApiError {
     WrongCredentials,
     CreatedToken,
     NotFound,
+    BadRequest,
     DbError(sqlx::Error),
 }
 
@@ -33,6 +34,7 @@ impl IntoResponse for ApiError {
                 "Error al generar el token",
             ),
             Self::NotFound => (StatusCode::NOT_FOUND, "No se encontró lo que se busca."),
+            Self::BadRequest => (StatusCode::BAD_REQUEST, "Datos inválidos"),
             Self::DbError(e) => {
                 tracing::error!("Error de base de datos: {}", e.to_string());
                 db_err(&e)
