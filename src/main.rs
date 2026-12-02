@@ -36,7 +36,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         "3000".to_string()
     });
 
-    let listener = tokio::net::TcpListener::bind(format!("127.0.0.1:{}", port))
+    let listener = tokio::net::TcpListener::bind(format!("0.0.0.0:{}", port))
         .await
         .expect("Error al abrir el puerto.");
 
