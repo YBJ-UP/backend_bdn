@@ -9,7 +9,7 @@ use crate::{
         usuario::{Empleado, EmpleadoPatch, EmpleadoPost},
     },
     traits::crud,
-    utils::hash::{hash_password, verify_password},
+    utils::hash::hash_password,
 };
 
 const LECTURA: &[DbRole] = &[DbRole::Rrhh, DbRole::Ceo];
