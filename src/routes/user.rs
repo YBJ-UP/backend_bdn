@@ -1,9 +1,13 @@
 use std::sync::Arc;
 
-use axum::{Router, routing::get};
+use axum::{
+    Router,
+    routing::{get, patch},
+};
 
 use crate::{
     AppState,
+    handlers::password::update_password,
     model::usuario::{Cliente, Empleado},
     traits::crud::*,
 };
@@ -20,6 +24,8 @@ pub fn user_routes() -> Router<Arc<AppState>> {
                 .patch(Empleado::update_one)
                 .delete(Empleado::delete_one),
         )
+        .route("/employees/{id}/password", patch(update_password))
+        // separador
         .route("/clients", get(Cliente::get_many).post(Cliente::post_one))
         .route(
             "/clients/{id}",
