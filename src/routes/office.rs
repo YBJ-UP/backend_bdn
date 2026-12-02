@@ -1,10 +1,14 @@
 use std::sync::Arc;
 
-use axum::{Router, routing::get};
+use axum::{
+    Router,
+    routing::{delete, get},
+};
 
 use crate::{
     AppState,
     model::sucursal::{Office, OfficeView},
+    service::office::delete_with_areas,
     traits::crud::*,
 };
 
@@ -15,6 +19,8 @@ pub fn office_routes() -> Router<Arc<AppState>> {
             "/offices/{id}",
             get(OfficeView::get_one)
                 .patch(Office::update_one)
-                .delete(Office::delete_one),
+                .delete(Office::delete_one), // NO permite borrar áreas con cosas
         )
+        .route("/offices/{id}/cascade", delete(delete_with_areas)) // borra el área con todoooo lo q
+    // tenga
 }

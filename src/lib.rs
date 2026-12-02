@@ -2,7 +2,6 @@ use sqlx::PgPool;
 
 use crate::model::errors::ApiError;
 use crate::service::auth::AuthService;
-use crate::traits::crud;
 
 pub mod model {
     pub mod area;
