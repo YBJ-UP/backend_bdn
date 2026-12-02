@@ -12,7 +12,7 @@ format_description!(
 );
 
 #[derive(Debug, Default, Serialize, Deserialize, EnumString)]
-enum TipoMovimiento {
+pub enum TipoMovimiento {
     #[default]
     Compra,
     Venta,
@@ -36,4 +36,25 @@ pub struct MovimientoInterno {
     motivo: String,
     #[serde(with = "fecha_fmt")]
     fecha: PlainDateTime,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct MovimientoPost {
+    pub id_area: Uuid,
+    pub id_movimiento: i32,
+    pub costo: BigDecimal,
+    pub motivo: String,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct MovimientoPut {
+    pub costo: BigDecimal,
+    pub motivo: String,
+}
+
+#[derive(Debug, Serialize, sqlx::FromRow)]
+pub struct MovimientoCatalogo {
+    pub id: i32,
+    pub nombre: String,
+    pub tipo: String,
 }

@@ -1,39 +1,47 @@
 use bigdecimal::BigDecimal;
 use serde::{Deserialize, Serialize};
-use sqlx::prelude::FromRow;
-use strum_macros::EnumString;
-use time::{PlainDateTime, serde::format_description};
+use strum_macros::{Display, EnumString};
+use time::PrimitiveDateTime;
 use uuid::Uuid;
 
-format_description!(
-    fecha_fmt,
-    PlainDateTime,
-    "[year]-[month]-[day] [hour]:[minute]:[second]"
-);
+use crate::model::detalle_venta::{DetallePost, DetalleVenta};
 
-#[derive(Debug, Default, Serialize, Deserialize, EnumString)]
-#[strum(ascii_case_insensitive)]
+#[derive(Debug, Serialize, sqlx::FromRow)]
+pub struct VentaResumen {
+    pub id: Uuid,
+    pub created_at: Option<PrimitiveDateTime>,
+    pub estado: String,
+    pub sucursal: String,
+    pub cliente: String,
+    pub total: BigDecimal,
+    pub id_cliente: Uuid,
+    pub id_sucursal: Uuid,
+}
+
+#[derive(Debug, Serialize)]
+pub struct VentaCompleta {
+    #[serde(flatten)]
+    pub venta: VentaResumen,
+    pub detalles: Vec<DetalleVenta>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct VentaPost {
+    pub id_cliente: Uuid,
+    /// Opcional para Ventas (se usa su sucursal). Obligatorio para el CEO.
+    pub id_sucursal: Option<Uuid>,
+    pub detalles: Vec<DetallePost>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, EnumString, Display)]
+#[strum(ascii_case_insensitive, serialize_all = "UPPERCASE")]
 pub enum EstadoVenta {
     Cancelado,
-    #[default]
     Pendiente,
     Realizado,
 }
 
-impl From<String> for EstadoVenta {
-    fn from(s: String) -> Self {
-        s.parse().unwrap_or_default()
-    }
-}
-
-#[derive(Debug, Serialize, Deserialize, FromRow)]
-pub struct Venta {
-    pub id: Uuid,
-    pub cliente: String,
-    pub sucursal: String,
-    #[sqlx(try_from = "String")]
+#[derive(Debug, Deserialize)]
+pub struct VentaPut {
     pub estado: EstadoVenta,
-    #[serde(with = "fecha_fmt")]
-    pub fecha: PlainDateTime,
-    pub total: BigDecimal,
 }
