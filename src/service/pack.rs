@@ -44,6 +44,8 @@ impl crud::Post for Paquete {
         .fetch_one(&mut *s.tx)
         .await?;
 
+        tx.commit().await?;
+
         Ok(Json(res))
     }
 }
@@ -74,6 +76,8 @@ impl crud::Update for Paquete {
             .fetch_one(&mut *s.tx)
             .await?;
 
+        tx.commit().await?;
+
         Ok(Json(res))
     }
 }
@@ -85,6 +89,9 @@ impl crud::Delete for Paquete {
             .bind(id)
             .execute(&mut *s.tx)
             .await?;
+
+        tx.commit().await?;
+
         if res.rows_affected() == 0 {
             Ok(StatusCode::NOT_FOUND)
         } else {
