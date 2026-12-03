@@ -28,7 +28,7 @@ impl IntoResponse for ApiError {
             Self::ExpiredToken => (StatusCode::UNAUTHORIZED, "Credenciales expiradas"),
             Self::WrongCredentials => (
                 StatusCode::FORBIDDEN,
-                "No autorizado para realizar esta petición",
+                "Credenciales incorrectas",
             ),
             Self::CreatedToken => (
                 StatusCode::INTERNAL_SERVER_ERROR,
